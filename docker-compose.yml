@@ -1,12 +1,12 @@
 services:
   verifier:
-    image: seedance-image-verifier:1.0.0
+    image: seedance-image-verifier:1.1.0
     build:
       context: .
       platforms:
         - linux/amd64
       args:
-        VERSION: "1.0.0"
+        VERSION: "1.1.0"
     container_name: seedance-image-verifier
     restart: unless-stopped
     env_file:

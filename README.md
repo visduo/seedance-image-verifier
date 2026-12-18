@@ -10,7 +10,7 @@ Checks remote image URLs for Seedance reference images and returns the width, he
 
 - Accepts a batch of up to 30 image URLs in one request.
 - Resolves the host, rejects private and loopback addresses, then connects to the resolved public IP.
-- Sends `Range: bytes=0-262143` and decodes only the header of JPEG, PNG, GIF, WebP and BMP files.
+- Sends `Range: bytes=0-262143` and decodes only the header of JPEG, PNG, GIF, WebP, BMP and TIFF files.
 - Rejects redirects, unsupported formats, images that cannot be read, and images whose size cannot be determined.
 - Checks width, height, aspect ratio and byte size against configurable limits.
 - Caches successful results in memory for 5 minutes.
@@ -73,7 +73,7 @@ All settings are environment variables.
 | `MIN_HEIGHT` | `300` | Minimum image height |
 | `MAX_WIDTH` | `6000` | Maximum image width |
 | `MAX_HEIGHT` | `6000` | Maximum image height |
-| `MIN_RATIO` | `0.39` | Minimum `width / height` |
+| `MIN_RATIO` | `0.40` | Minimum `width / height` |
 | `MAX_RATIO` | `2.50` | Maximum `width / height` |
 | `MAX_BYTES` | `31457280` | Maximum image size in bytes |
 | `HEADER_BYTES` | `262144` | Bytes read from the image header |
@@ -96,7 +96,7 @@ On the server, with Go 1.22 or later:
 
 The binary is written to `dist/seedance-image-verifier-linux-amd64`. Use `linux-arm64` on ARM servers. `./build.sh` without an argument builds Linux, macOS and Windows binaries for amd64 and arm64.
 
-    VERSION=1.0.0 OUT_DIR=/tmp/out ./build.sh linux-amd64
+    VERSION=1.1.0 OUT_DIR=/tmp/out ./build.sh linux-amd64
 
 `VERSION` is embedded in the startup log, `OUT_DIR` selects the output directory, and `GO` selects a different Go binary.
 
@@ -106,14 +106,14 @@ Build the Linux image and export an offline archive:
 
     ./docker-build.sh
 
-The default output is `dist/seedance-image-verifier-1.0.0-amd64.tar`, tagged as `seedance-image-verifier:1.0.0` and `seedance-image-verifier:latest`.
+The default output is `dist/seedance-image-verifier-1.1.0-amd64.tar`, tagged as `seedance-image-verifier:1.1.0` and `seedance-image-verifier:latest`.
 
     PLATFORM=linux/arm64 ./docker-build.sh
-    VERSION=1.0.1 IMAGE=registry.example.com/seedance-image-verifier ./docker-build.sh
+    VERSION=1.1.1 IMAGE=registry.example.com/seedance-image-verifier ./docker-build.sh
 
 On the server, import the archive:
 
-    docker load --input seedance-image-verifier-1.0.0-amd64.tar
+    docker load --input seedance-image-verifier-1.1.0-amd64.tar
 
 The service reads its settings from the environment. See `.env.example` for every variable.
 
@@ -125,7 +125,7 @@ The service reads its settings from the environment. See `.env.example` for ever
       --tmpfs /tmp:size=16m,noexec,nosuid \
       --security-opt no-new-privileges \
       --cap-drop ALL \
-      seedance-image-verifier:1.0.0
+      seedance-image-verifier:1.1.0
 
 The image listens on `0.0.0.0:8787` inside the container and runs as UID `10001`.
 
@@ -170,7 +170,7 @@ If the New API gateway runs on another machine, bind to the private network addr
 
 ## Limits
 
-- Only JPEG, PNG, GIF, WebP and BMP are accepted. SVG and other formats are rejected.
+- Only JPEG, PNG, GIF, WebP, BMP and TIFF are accepted. SVG, HEIC, HEIF and other formats are rejected.
 - The byte size comes from `Content-Range` or `Content-Length`. An image that reports neither is rejected with `image.size_unknown`.
 - Animated GIF files are checked by their first frame header.
 - The cache key is the URL. A short `CACHE_TTL` bounds staleness when an image is replaced at the same URL.

@@ -9,7 +9,7 @@ locale: zh-CN
 
 - 一次请求最多校验 30 张图片。
 - 解析域名后拒绝私有地址和回环地址，并直接连接已解析的公网 IP。
-- 发送 `Range: bytes=0-262143`，只解析 JPEG、PNG、GIF、WebP、BMP 文件头。
+- 发送 `Range: bytes=0-262143`，只解析 JPEG、PNG、GIF、WebP、BMP、TIFF 文件头。
 - 拒绝重定向、不支持的格式、无法读取的图片和无法确定大小的图片。
 - 按可配置的上下限检查宽度、高度、宽高比和字节数。
 - 成功结果在内存中缓存 5 分钟。
@@ -54,7 +54,7 @@ locale: zh-CN
 | `image.timeout` | 超过请求时限 |
 | `image.size_unknown` | 无法确定图片大小 |
 | `image.too_large` | 图片超过 `MAX_BYTES` |
-| `image.type` | 不是 JPEG、PNG、GIF、WebP 或 BMP |
+| `image.type` | 不是 JPEG、PNG、GIF、WebP、BMP 或 TIFF |
 | `image.unreadable` | 图片文件头无法解析 |
 | `image.width` | 宽度不在 `MIN_WIDTH`–`MAX_WIDTH` 范围内 |
 | `image.height` | 高度不在 `MIN_HEIGHT`–`MAX_HEIGHT` 范围内 |
@@ -72,7 +72,7 @@ locale: zh-CN
 | `MIN_HEIGHT` | `300` | 最小高度 |
 | `MAX_WIDTH` | `6000` | 最大宽度 |
 | `MAX_HEIGHT` | `6000` | 最大高度 |
-| `MIN_RATIO` | `0.39` | 最小宽高比 |
+| `MIN_RATIO` | `0.40` | 最小宽高比 |
 | `MAX_RATIO` | `2.50` | 最大宽高比 |
 | `MAX_BYTES` | `31457280` | 最大字节数 |
 | `HEADER_BYTES` | `262144` | 读取的文件头字节数 |
@@ -95,7 +95,7 @@ locale: zh-CN
 
 二进制输出到 `dist/seedance-image-verifier-linux-amd64`。ARM 服务器使用 `linux-arm64`。不带参数执行 `./build.sh` 会编译 Linux、macOS 和 Windows 的 amd64 与 arm64 版本。
 
-    VERSION=1.0.0 OUT_DIR=/tmp/out ./build.sh linux-amd64
+    VERSION=1.1.0 OUT_DIR=/tmp/out ./build.sh linux-amd64
 
 `VERSION` 会写入启动日志，`OUT_DIR` 指定输出目录，`GO` 可指定其他 Go 可执行文件。
 
@@ -105,14 +105,14 @@ locale: zh-CN
 
     ./docker-build.sh
 
-默认输出 `dist/seedance-image-verifier-1.0.0-amd64.tar`，同时标记 `seedance-image-verifier:1.0.0` 和 `seedance-image-verifier:latest`。
+默认输出 `dist/seedance-image-verifier-1.1.0-amd64.tar`，同时标记 `seedance-image-verifier:1.1.0` 和 `seedance-image-verifier:latest`。
 
     PLATFORM=linux/arm64 ./docker-build.sh
-    VERSION=1.0.1 IMAGE=registry.example.com/seedance-image-verifier ./docker-build.sh
+    VERSION=1.1.1 IMAGE=registry.example.com/seedance-image-verifier ./docker-build.sh
 
 在服务器上导入：
 
-    docker load --input seedance-image-verifier-1.0.0-amd64.tar
+    docker load --input seedance-image-verifier-1.1.0-amd64.tar
 
 服务通过环境变量读取配置，完整列表见 `.env.example`。
 
@@ -124,7 +124,7 @@ locale: zh-CN
       --tmpfs /tmp:size=16m,noexec,nosuid \
       --security-opt no-new-privileges \
       --cap-drop ALL \
-      seedance-image-verifier:1.0.0
+      seedance-image-verifier:1.1.0
 
 镜像在容器内监听 `0.0.0.0:8787`，以 UID `10001` 运行。
 
@@ -169,7 +169,7 @@ locale: zh-CN
 
 ## 限制
 
-- 只接受 JPEG、PNG、GIF、WebP 和 BMP，SVG 等其他格式会被拒绝。
+- 只接受 JPEG、PNG、GIF、WebP、BMP 和 TIFF；SVG、HEIC、HEIF 等其他格式会被拒绝。
 - 字节数来自 `Content-Range` 或 `Content-Length`，两者都没有时返回 `image.size_unknown`。
 - 动图 GIF 只检查首帧文件头。
 - 缓存键是 URL。同一 URL 替换图片后，最多在 `CACHE_TTL` 内返回旧结果。

@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")"
 
 IMAGE="${IMAGE:-seedance-image-verifier}"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 PLATFORM="${PLATFORM:-linux/amd64}"
 OUT_DIR="${OUT_DIR:-dist}"
 ARCHIVE="${ARCHIVE:-$OUT_DIR/seedance-image-verifier-${VERSION}-${PLATFORM##*/}.tar}"

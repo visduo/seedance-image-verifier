@@ -56,6 +56,30 @@ func TestDecodeWebPConfig(t *testing.T) {
 	}
 }
 
+func TestDecodeTIFFConfig(t *testing.T) {
+	// Little-endian TIFF: II*, IFD at 8, 2 tags: width=1024, height=768 (LONG type=4)
+	header := make([]byte, 8+2+2*12+4)
+	copy(header[0:2], []byte{'I', 'I'})
+	header[2], header[3] = 42, 0
+	header[4], header[5], header[6], header[7] = 8, 0, 0, 0
+	header[8], header[9] = 2, 0
+	putTag := func(pos int, tag uint16, value uint32) {
+		header[pos], header[pos+1] = byte(tag), byte(tag>>8)
+		header[pos+2], header[pos+3] = 4, 0 // LONG
+		header[pos+4], header[pos+5], header[pos+6], header[pos+7] = 1, 0, 0, 0
+		header[pos+8], header[pos+9], header[pos+10], header[pos+11] = byte(value), byte(value>>8), byte(value>>16), byte(value>>24)
+	}
+	putTag(10, 256, 1024)
+	putTag(22, 257, 768)
+	info, err := decodeImageConfig(header)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Width != 1024 || info.Height != 768 || info.MIME != "image/tiff" {
+		t.Fatalf("unexpected info: %+v", info)
+	}
+}
+
 func TestDecodeRejectsUnknown(t *testing.T) {
 	if _, err := decodeImageConfig([]byte("not an image at all")); err == nil {
 		t.Fatal("expected an error")
@@ -78,9 +102,9 @@ func TestDimensionRules(t *testing.T) {
 		{name: "height too small", width: 500, height: 299, code: "image.height"},
 		{name: "width too large", width: 6001, height: 6000, code: "image.width"},
 		{name: "height too large", width: 6000, height: 6001, code: "image.height"},
-		{name: "ratio minimum passes", width: 390, height: 1000, ok: true},
+		{name: "ratio minimum passes", width: 400, height: 1000, ok: true},
 		{name: "ratio maximum passes", width: 2500, height: 1000, ok: true},
-		{name: "ratio too low", width: 389, height: 1000, code: "image.aspect_ratio"},
+		{name: "ratio too low", width: 399, height: 1000, code: "image.aspect_ratio"},
 		{name: "ratio too high", width: 2501, height: 1000, code: "image.aspect_ratio"},
 	}
 	for _, testCase := range tests {
@@ -102,7 +126,7 @@ func testConfig() Config {
 		MinHeight: 300,
 		MaxWidth:  6000,
 		MaxHeight: 6000,
-		MinRatio:  0.39,
+		MinRatio:  0.40,
 		MaxRatio:  2.50,
 		MaxBytes:  30 << 20,
 	}

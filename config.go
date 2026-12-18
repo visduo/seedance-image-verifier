@@ -9,45 +9,45 @@ import (
 )
 
 type Config struct {
-	Listen           string
-	VerifyKey        string
-	AllowedHosts     map[string]struct{}
-	MinWidth         int
-	MinHeight        int
-	MaxWidth         int
-	MaxHeight        int
-	MinRatio         float64
-	MaxRatio         float64
-	MaxBytes         int64
-	HeaderBytes      int64
-	MaxURLs          int
-	Concurrency      int
-	RequestTimeout   time.Duration
-	ConnectTimeout   time.Duration
-	AllowPrivateIPs  bool
-	CacheTTL         time.Duration
-	CacheEntries     int
+	Listen          string
+	VerifyKey       string
+	AllowedHosts    map[string]struct{}
+	MinWidth        int
+	MinHeight       int
+	MaxWidth        int
+	MaxHeight       int
+	MinRatio        float64
+	MaxRatio        float64
+	MaxBytes        int64
+	HeaderBytes     int64
+	MaxURLs         int
+	Concurrency     int
+	RequestTimeout  time.Duration
+	ConnectTimeout  time.Duration
+	AllowPrivateIPs bool
+	CacheTTL        time.Duration
+	CacheEntries    int
 }
 
 func LoadConfig(getenv func(string) string) (Config, error) {
 	cfg := Config{
-		Listen:           env(getenv, "LISTEN", "127.0.0.1:8787"),
-		VerifyKey:        getenv("VERIFY_KEY"),
-		MinWidth:         300,
-		MinHeight:        300,
-		MaxWidth:         6000,
-		MaxHeight:        6000,
-		MinRatio:         0.39,
-		MaxRatio:         2.50,
-		MaxBytes:         30 << 20,
-		HeaderBytes:      256 << 10,
-		MaxURLs:          30,
-		Concurrency:      8,
-		RequestTimeout:   8 * time.Second,
-		ConnectTimeout:   3 * time.Second,
-		AllowPrivateIPs:  false,
-		CacheTTL:         5 * time.Minute,
-		CacheEntries:     4096,
+		Listen:          env(getenv, "LISTEN", "127.0.0.1:8787"),
+		VerifyKey:       getenv("VERIFY_KEY"),
+		MinWidth:        300,
+		MinHeight:       300,
+		MaxWidth:        6000,
+		MaxHeight:       6000,
+		MinRatio:        0.40,
+		MaxRatio:        2.50,
+		MaxBytes:        30 << 20,
+		HeaderBytes:     256 << 10,
+		MaxURLs:         30,
+		Concurrency:     8,
+		RequestTimeout:  8 * time.Second,
+		ConnectTimeout:  3 * time.Second,
+		AllowPrivateIPs: false,
+		CacheTTL:        5 * time.Minute,
+		CacheEntries:    4096,
 	}
 	if cfg.VerifyKey == "" {
 		return Config{}, errors.New("VERIFY_KEY is required")

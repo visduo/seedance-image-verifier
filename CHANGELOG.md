@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0]
+
+### Added
+
+- Recognize TIFF headers in addition to JPEG, PNG, GIF, WebP and BMP.
+- Align the default minimum aspect ratio with Seedance 2.6: `0.40`.
+
 ## [1.0.0]
 
 ### Added

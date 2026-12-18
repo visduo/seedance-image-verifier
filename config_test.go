@@ -9,7 +9,7 @@ func TestLoadConfigDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	if cfg.Listen != "127.0.0.1:8787" || cfg.MinWidth != 300 || cfg.MaxWidth != 6000 ||
-		cfg.MinRatio != 0.39 || cfg.MaxRatio != 2.50 || cfg.MaxBytes != 30<<20 {
+		cfg.MinRatio != 0.40 || cfg.MaxRatio != 2.50 || cfg.MaxBytes != 30<<20 {
 		t.Fatalf("unexpected defaults: %+v", cfg)
 	}
 }

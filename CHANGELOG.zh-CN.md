@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0]
+
+### Added
+
+- 除 JPEG、PNG、GIF、WebP、BMP 外，新增 TIFF 文件头识别。
+- 默认最小宽高比对齐 Seedance 2.6：`0.40`。
+
 ## [1.0.0]
 
 ### Added
